@@ -112,18 +112,33 @@
                     </div>
                 @endif
 
+                <!-- @if(session('popup'))
+                    <script>
+                        window.onload = function() {
+                            alert({{ json_encode(session('popup')) }});
+                        };
+                    </script>
+                @endif -->
+                @if(session('popup'))
+                <script>
+                    window.onload = function() {
+                        alert({{ json_encode(session('popup')) }});
+                    };
+                </script>
+            @endif
+
+
                 <form method="POST" action="{{ route('login.submit') }}">
                     @csrf
 
                     <div class="input-group">
-                    <label>Email</label>
-
+                        <label>Username</label>
                         <input
-                        type="email"
-                        name="email"
-                        placeholder="Enter Email"
-                        value="{{ old('email') }}"
-                        required
+                            type="text"
+                            name="username"
+                            placeholder="Username"
+                            value="{{ old('username') }}"
+                            required
                         >
                     </div>
 

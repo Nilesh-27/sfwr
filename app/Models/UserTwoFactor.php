@@ -9,9 +9,9 @@ class UserTwoFactor extends Model
     protected $table = 'user_2fa';
 
     protected $fillable = [
-        'user_id',
-        'secret_base32',
-        'enabled'
+        'user_id_sfwr',
+        'secret_base32_sfwr',
+        'enabled_sfwr'
     ];
 
     /**
@@ -19,6 +19,6 @@ class UserTwoFactor extends Model
      */
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id', 'id_user_sfwr');
+        return $this->belongsTo(User::class, 'user_id_sfwr', 'id_user_sfwr');
     }
 }

@@ -17,7 +17,7 @@ class AuthController extends Controller
     {
         // Validate input
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
+            'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
@@ -28,17 +28,17 @@ class AuthController extends Controller
         }
 
         // Check if user exists in database
-        $user = User::where('email_sfwr', $request->email)->first();
+        $user = User::where('username_sfwr', $request->username)->first();
 
         if (!$user) {
             return back()
-                ->with('error', 'No account found with this email address.')
+                ->with('error', 'No account found with this username.')
                 ->withInput();
         }
 
         // Attempt authentication
         $credentials = [
-            'email_sfwr' => $request->email,
+            'username_sfwr' => $request->username,
             'password' => $request->password,
         ];
 
@@ -46,8 +46,8 @@ class AuthController extends Controller
             $user = Auth::user();
 
             // Check if 2FA is enabled
-            $twofa = UserTwoFactor::where('user_id', $user->id_user_sfwr)
-                        ->where('enabled', 1)
+            $twofa = UserTwoFactor::where('user_id_sfwr', $user->id_user_sfwr)
+                        ->where('enabled_sfwr', 1)
                         ->first();
 
             if ($twofa) {
@@ -59,14 +59,14 @@ class AuthController extends Controller
                     ->with('info', 'Please enter your 2FA code to complete login.');
             }
 
-            // Login successful without 2FA
-            return redirect()->route('dashboard')
-                ->with('success', 'Login successful!');
+            // Require first-time 2FA setup after successful login
+            return redirect()->route('2fa.setup')
+                ->with('info', 'Please set up Two-Factor Authentication to secure your account.');
         }
 
         // Invalid password
         return back()
-            ->with('error', 'Invalid email or password.')
+            ->with('error', 'Invalid username or password.')
             ->withInput();
     }
 
@@ -75,6 +75,7 @@ class AuthController extends Controller
      */
     public function logout()
     {
+        session()->forget(['2fa_user_id', '2fa_attempts', '2fa_temp_secret']);
         Auth::logout();
         return redirect()->route('login')
             ->with('success', 'You have been logged out successfully.');

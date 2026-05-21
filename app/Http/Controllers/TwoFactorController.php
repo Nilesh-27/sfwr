@@ -47,22 +47,32 @@ class TwoFactorController extends Controller
         }
 
         $user = User::find($userId);
-        $twofa = UserTwoFactor::where('user_id', $userId)->first();
+        $twofa = UserTwoFactor::where('user_id_sfwr', $userId)->first();
 
-        if (!$twofa || !$twofa->secret_base32) {
+        if (!$twofa || !$twofa->secret_base32_sfwr) {
             return back()->with('error', '2FA not configured.');
         }
 
         // Verify the TOTP code
-        $isValid = $this->google2fa->verifyKey($twofa->secret_base32, $validated['code']);
+        $isValid = $this->google2fa->verifyKey($twofa->secret_base32_sfwr, $validated['code']);
 
         if ($isValid) {
             Auth::login($user);
-            session()->forget('2fa_user_id');
-            return redirect()->route('dashboard')->with('success', 'Successfully verified!');
+            session()->forget(['2fa_user_id', '2fa_attempts']);
+            return redirect()->route('dashboard')->with('success', 'Login successful!');
         }
 
-        return back()->with('error', 'Invalid verification code. Please try again.');
+        $attempts = session('2fa_attempts', 0) + 1;
+        session(['2fa_attempts' => $attempts]);
+
+        if ($attempts >= 3) {
+            session()->forget(['2fa_user_id', '2fa_attempts']);
+            return redirect()->route('login')
+                ->with('error', 'Invalid attempt. Please login again.')
+                ->with('popup', 'Invalid attempt. Returning to login page.');
+        }
+
+        return back()->with('error', 'Incorrect Code try again.');
     }
 
     /**
@@ -75,10 +85,10 @@ class TwoFactorController extends Controller
         }
 
         $user = Auth::user();
-        $twofa = UserTwoFactor::where('user_id', $user->id_user_sfwr)->first();
+        $twofa = UserTwoFactor::where('user_id_sfwr', $user->id_user_sfwr)->first();
 
-        if ($twofa && $twofa->enabled) {
-            return redirect()->route('profile')->with('info', '2FA is already enabled.');
+        if ($twofa && $twofa->enabled_sfwr) {
+            return redirect()->route('dashboard')->with('info', '2FA is already enabled.');
         }
 
         // Generate new secret
@@ -94,8 +104,10 @@ class TwoFactorController extends Controller
             $secret
         );
 
+        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' . urlencode($qrCode);
+
         return view('auth.2fa-setup', [
-            'qrCode' => $qrCode,
+            'qrCodeUrl' => $qrCodeUrl,
             'secret' => $secret,
             'user' => $user,
         ]);
@@ -129,20 +141,20 @@ class TwoFactorController extends Controller
         }
 
         // Find or create 2FA record
-        $twofa = UserTwoFactor::where('user_id', $user->id_user_sfwr)->first();
+        $twofa = UserTwoFactor::where('user_id_sfwr', $user->id_user_sfwr)->first();
         
         if (!$twofa) {
             $twofa = new UserTwoFactor();
-            $twofa->user_id = $user->id_user_sfwr;
+            $twofa->user_id_sfwr = $user->id_user_sfwr;
         }
 
-        $twofa->secret_base32 = $secret;
-        $twofa->enabled = true;
+        $twofa->secret_base32_sfwr = $secret;
+        $twofa->enabled_sfwr = true;
         $twofa->save();
 
         session()->forget('2fa_temp_secret');
 
-        return redirect()->route('profile')->with('success', '2FA has been successfully enabled!');
+        return redirect()->route('dashboard')->with('success', '2FA has been successfully enabled!');
     }
 
     /**
@@ -151,6 +163,7 @@ class TwoFactorController extends Controller
     public function disable(Request $request)
     {
         if (!Auth::check()) {
+            session()->forget(['2fa_user_id', '2fa_attempts', '2fa_temp_secret']);
             return redirect()->route('login');
         }
 
@@ -160,9 +173,9 @@ class TwoFactorController extends Controller
         ]);
 
         $user = Auth::user();
-        $twofa = UserTwoFactor::where('user_id', $user->id_user_sfwr)->first();
+        $twofa = UserTwoFactor::where('user_id_sfwr', $user->id_user_sfwr)->first();
 
-        if (!$twofa || !$twofa->enabled) {
+        if (!$twofa || !$twofa->enabled_sfwr) {
             return back()->with('error', '2FA is not enabled.');
         }
 
@@ -172,15 +185,15 @@ class TwoFactorController extends Controller
         }
 
         // Verify the code
-        $isValid = $this->google2fa->verifyKey($twofa->secret_base32, $validated['code']);
+        $isValid = $this->google2fa->verifyKey($twofa->secret_base32_sfwr, $validated['code']);
 
         if (!$isValid) {
             return back()->with('error', 'Invalid verification code.');
         }
 
         // Disable 2FA
-        $twofa->enabled = false;
-        $twofa->secret_base32 = null;
+        $twofa->enabled_sfwr = false;
+        $twofa->secret_base32_sfwr = null;
         $twofa->save();
 
         return redirect()->route('profile')->with('success', '2FA has been disabled.');

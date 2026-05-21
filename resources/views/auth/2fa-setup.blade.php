@@ -27,7 +27,7 @@
         </div>
 
         <div class="border-2 border-gray-300 p-4 rounded-lg mb-6 flex justify-center bg-white">
-            <div>{!! $qrCode !!}</div>
+            <img src="{{ $qrCodeUrl }}" alt="Scan QR Code" class="mx-auto" />
         </div>
 
         <div class="mb-6">
@@ -70,9 +70,9 @@
                 Enable 2FA
             </button>
 
-            <a href="{{ route('profile') }}" class="w-full block text-center bg-gray-300 text-gray-800 font-medium py-2 rounded-lg hover:bg-gray-400 transition">
+            <button type="button" onclick="window.history.back();" class="w-full block text-center bg-gray-300 text-gray-800 font-medium py-2 rounded-lg hover:bg-gray-400 transition">
                 Cancel
-            </a>
+            </button>
         </form>
 
         <p class="text-gray-600 text-xs text-center mt-6">

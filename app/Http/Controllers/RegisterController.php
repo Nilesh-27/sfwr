@@ -26,11 +26,12 @@ class RegisterController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:Users_sfwr,email_sfwr',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:8|max:120|confirmed',
         ], [
             'email.unique' => 'This email is already registered.',
             'password.confirmed' => 'Password confirmation does not match.',
             'password.min' => 'Password must be at least 8 characters.',
+            'password.max' => 'Password must not exceed 120 characters.',
         ]);
 
         if ($validator->fails()) {

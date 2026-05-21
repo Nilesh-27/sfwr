@@ -29,6 +29,11 @@ class User extends Authenticatable
         return 'id_user_sfwr';
     }
 
+    public function getAuthIdentifier()
+    {
+        return $this->{$this->getAuthIdentifierName()};
+    }
+
     // Returns the actual hashed password VALUE from your custom column
     public function getAuthPassword(): string
     {
@@ -40,7 +45,7 @@ class User extends Authenticatable
      */
     public function twoFactor()
     {
-        return $this->hasOne(UserTwoFactor::class, 'user_id', 'id_user_sfwr');
+        return $this->hasOne(UserTwoFactor::class, 'user_id_sfwr', 'id_user_sfwr');
     }
 
     /**
@@ -48,6 +53,6 @@ class User extends Authenticatable
      */
     public function isTwoFactorEnabled(): bool
     {
-        return $this->twoFactor && $this->twoFactor->enabled;
+        return $this->twoFactor && $this->twoFactor->enabled_sfwr;
     }
 }

@@ -96,12 +96,12 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('register.submit') }}">
+                <form method="POST" action="{{ route('register.submit') }}" onsubmit="return validatePassword(event)">
                     @csrf
 
                     <!-- Name -->
                     <div class="input-group">
-                        <label>Full Name</label>
+                        <label>Username</label>
 
                         <div class="input-wrapper">
                             <i class="fa-solid fa-user"></i>
@@ -109,7 +109,7 @@
                             <input
                                 type="text"
                                 name="name"
-                                placeholder="Enter Full Name"
+                                placeholder="Enter Username"
                                 value="{{ old('name') }}"
                                 required
                             />
@@ -136,6 +136,9 @@
                     <!-- Password -->
                     <div class="input-group">
                         <label>Password</label>
+                        <p style="font-size: 12px; color: #666; margin-bottom: 8px;">
+                            Min 8 characters, Max 120 characters. Must include uppercase, lowercase, and special symbols.
+                        </p>
 
                         <div class="input-wrapper">
                             <i class="fa-solid fa-lock"></i>
@@ -143,6 +146,7 @@
                             <input
                                 type="password"
                                 name="password"
+                                id="password"
                                 placeholder="Create Password"
                                 required
                             />
@@ -159,6 +163,7 @@
                             <input
                                 type="password"
                                 name="password_confirmation"
+                                id="password_confirmation"
                                 placeholder="Confirm Password"
                                 required
                             />
@@ -194,6 +199,59 @@
         </div>
 
     </section>
+
+    <script>
+        function validatePassword(event) {
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('password_confirmation').value;
+            
+            // Check length
+            if (password.length < 8) {
+                alert('Min 8 characters, Max 120 characters. Must include uppercase, lowercase, and special symbols.');
+                return false;
+            }
+            
+            if (password.length > 120) {
+                alert('Min 8 characters, Max 120 characters. Must include uppercase, lowercase, and special symbols.');
+                return false;
+            }
+            
+            // Check for uppercase
+            if (!/[A-Z]/.test(password)) {
+                alert('Min 8 characters, Max 120 characters. Must include uppercase, lowercase, and special symbols.');
+                return false;
+            }
+            
+            // Check for lowercase
+            if (!/[a-z]/.test(password)) {
+                alert('Min 8 characters, Max 120 characters. Must include uppercase, lowercase, and special symbols.');
+                return false;
+            }
+            
+            // Check for special characters
+            const specialChars = '!@#$%^&*()-_=+[]{}:;\'",./<>?\\|`~';
+            let hasSpecial = false;
+            for (let char of password) {
+                if (specialChars.includes(char)) {
+                    hasSpecial = true;
+                    break;
+                }
+            }
+            
+            if (!hasSpecial) {
+                alert('Min 8 characters, Max 120 characters. Must include uppercase, lowercase, and special symbols.');
+                return false;
+            }
+            
+            // Check if passwords match
+            if (password !== passwordConfirm) {
+                alert('Passwords do not match!');
+                return false;
+            }
+            
+            return true;
+        }
+    </script>
 
 </body>
 </html> 

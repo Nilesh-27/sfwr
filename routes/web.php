@@ -12,7 +12,8 @@ use App\Http\Controllers\TwoFactorController;
 */
 
 Route::get('/', function () {
-    return view('admin.admin');
+    return view('user.home');
+    // return view('admin.admin');
 })->name('login');
 
 /*
